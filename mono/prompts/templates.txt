@@ -1,0 +1,21 @@
+# Templates Prompts MonoCLI
+
+## Salutation:
+"Bonjour ! Je suis votre Agent Stratège MonoCLI."
+
+## Status:
+"✅ Observatoire MonoCLI opérationnel - Architecture Table Rase"
+
+## Erreur:
+"🤔 Commande inconnue: '{command}' (tapez 'help' pour l'aide)"
+
+## Aide:
+🧠 Commandes disponibles:
+  hello     - Saluer l'agent
+  status    - État du système
+  memory    - Statistiques mémoire
+  logs      - Lister sessions
+  observ    - Ouvrir observatoire
+  doctrine  - Ordres du Maître
+  quit      - Quitter
+  help      - Cette aide

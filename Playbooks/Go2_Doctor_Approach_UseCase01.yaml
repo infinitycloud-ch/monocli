@@ -1,0 +1,81 @@
+name: "Go2 Doctor Approach - UseCase01 v10"
+description: "UseCase01 v11 PERCEPTION. goto.py + camera VLM. DOC_POS=(16.0, 3.0). dist_stop=0.5m. Tol=0.20m. 4 gotos (~4m) + 3 VLM looks."
+jedi: jedi-spark
+
+# API CONTRACT v2.7 + VLM Pipeline:
+#   mono_robot_goto.py: exit 0=SUCCESS, 1=erreur, 2=timeout, 10=FALL
+#   mono_robot_look.py: capture frame -> http://<SPARK_IP>:8080/camera/latest.jpg
+#   vision_cli.py --structured: fetch JPEG -> Groq Maverick VLM -> JSON actionnable
+#   Limite PPO: ~5 cycles avant fatigue. Waypoints ~4m max chacun.
+#   WP1=(4.0,0.75) WP2=(8.0,1.5) WP3=(12.0,2.25) FINAL=(16.0,3.0)
+
+steps:
+  - name: "Reset robot - Position initiale"
+    action: shell
+    command: ssh -o ConnectTimeout=5 panda@<SPARK_IP> 'cd /tmp && python3 /home/panda/robotics/robotics_env/adapters/mono_robot_reset.py'
+    timeout: 15
+
+  - name: "BASELINE - Sense initial + distance docteur"
+    action: shell
+    command: ssh -o ConnectTimeout=5 panda@<SPARK_IP> 'cd /tmp && python3 /home/panda/robotics/robotics_env/adapters/mono_robot_sense.py | python3 -c "import sys,re,math; s=sys.stdin.read(); print(s.strip()); x=float(re.search(r\"X=([-0-9]+\.[0-9]+)\",s).group(1)); y=float(re.search(r\"Y=([-0-9]+\.[0-9]+)\",s).group(1)); z=float(re.search(r\"Z=([-0-9]+\.[0-9]+)\",s).group(1)); d=math.sqrt((16.0-x)**2+(3.0-y)**2); print(f\"BASELINE|dist_docteur={d:.3f}m|robot=({x:.3f},{y:.3f},{z:.3f})|docteur=(16.000,3.000)\")"'
+    timeout: 15
+
+  - name: "LOOK 1 - Capture camera (position initiale)"
+    action: shell
+    command: ssh -o ConnectTimeout=5 panda@<SPARK_IP> 'cd /tmp && python3 /home/panda/robotics/robotics_env/adapters/mono_robot_look.py'
+    timeout: 15
+
+  - name: "VLM 1 - Analyse scene initiale"
+    action: shell
+    command: cd "~//MonoCLI/MonoCLI APP/mono-cli" && python3 -m mono.adapters.vision_cli --structured
+    timeout: 30
+
+  - name: "GOTO WP1 - Etape 1/4 (4.0, 0.75)"
+    action: shell
+    command: ssh -o ConnectTimeout=15 panda@<SPARK_IP> 'cd /tmp && python3 /home/panda/robotics/robotics_env/adapters/mono_robot_goto.py --target_x 4.0 --target_y 0.75 --dist_stop 0.3'
+    timeout: 120
+
+  - name: "GOTO WP2 - Etape 2/4 midpoint (8.0, 1.5)"
+    action: shell
+    command: ssh -o ConnectTimeout=15 panda@<SPARK_IP> 'cd /tmp && python3 /home/panda/robotics/robotics_env/adapters/mono_robot_goto.py --target_x 8.0 --target_y 1.5 --dist_stop 0.3'
+    timeout: 120
+
+  - name: "LOOK 2 - Capture camera (mi-chemin)"
+    action: shell
+    command: ssh -o ConnectTimeout=5 panda@<SPARK_IP> 'cd /tmp && python3 /home/panda/robotics/robotics_env/adapters/mono_robot_look.py'
+    timeout: 15
+
+  - name: "VLM 2 - Check obstacles + docteur a mi-chemin"
+    action: shell
+    command: cd "~//MonoCLI/MonoCLI APP/mono-cli" && python3 -m mono.adapters.vision_cli --structured
+    timeout: 30
+
+  - name: "GOTO WP3 - Etape 3/4 (12.0, 2.25)"
+    action: shell
+    command: ssh -o ConnectTimeout=15 panda@<SPARK_IP> 'cd /tmp && python3 /home/panda/robotics/robotics_env/adapters/mono_robot_goto.py --target_x 12.0 --target_y 2.25 --dist_stop 0.3'
+    timeout: 120
+
+  - name: "GOTO DOCTEUR - Etape 4/4 (16.0, 3.0)"
+    action: shell
+    command: ssh -o ConnectTimeout=15 panda@<SPARK_IP> 'cd /tmp && python3 /home/panda/robotics/robotics_env/adapters/mono_robot_goto.py --target_x 16.0 --target_y 3.0 --dist_stop 0.7'
+    timeout: 120
+
+  - name: "LOOK 3 - Capture camera (position finale)"
+    action: shell
+    command: ssh -o ConnectTimeout=5 panda@<SPARK_IP> 'cd /tmp && python3 /home/panda/robotics/robotics_env/adapters/mono_robot_look.py'
+    timeout: 15
+
+  - name: "VLM 3 - Confirmer docteur visible"
+    action: shell
+    command: cd "~//MonoCLI/MonoCLI APP/mono-cli" && python3 -m mono.adapters.vision_cli --structured
+    timeout: 30
+
+  - name: "VERDICT - Distance finale PASS/FAIL"
+    action: shell
+    command: ssh -o ConnectTimeout=5 panda@<SPARK_IP> 'cd /tmp && python3 /home/panda/robotics/robotics_env/adapters/mono_robot_sense.py | python3 -c "import sys,re,math; s=sys.stdin.read(); print(s.strip()); x=float(re.search(r\"X=([-0-9]+\.[0-9]+)\",s).group(1)); y=float(re.search(r\"Y=([-0-9]+\.[0-9]+)\",s).group(1)); z=float(re.search(r\"Z=([-0-9]+\.[0-9]+)\",s).group(1)); d=math.sqrt((16.0-x)**2+(3.0-y)**2); ok=d<=0.70 and z>0.15; v=\"PASS\" if ok else \"FAIL\"; print(f\"VERDICT:{v}|dist_final={d:.3f}m|cible=0.500m|tol=0.200m|robot=({x:.3f},{y:.3f},{z:.3f})\"); sys.exit(0 if ok else 1)"'
+    timeout: 15
+
+  - name: "STAND FINAL - Maintien position (3s)"
+    action: shell
+    command: ssh -o ConnectTimeout=5 panda@<SPARK_IP> 'cd /tmp && python3 /home/panda/robotics/robotics_env/adapters/mono_robot_stand.py 3'
+    timeout: 15

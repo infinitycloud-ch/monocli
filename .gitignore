@@ -1,0 +1,56 @@
+# macOS
+.DS_Store
+._*
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.venv/
+venv/
+*.whl
+dist/
+
+# Environment & secrets
+.env
+.env.*
+
+# Database (contains user data)
+*.db
+*.sqlite
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*~
+
+# Swift / Xcode
+DerivedData/
+.build/
+*.xcuserdata/
+xcuserdata/
+
+# ML models
+*.pt
+*.pth
+*.onnx
+*.gguf
+*.safetensors
+
+# Agent infrastructure
+agent_tools/
+agent_logs/
+.claude/
+CLAUDE.md
+*.command
+
+# Session logs (may contain sensitive data)
+session_logs/
+MissionsActives/
+
+# Misc
+*.log
+node_modules/
+sandbox/

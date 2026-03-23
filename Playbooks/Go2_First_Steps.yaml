@@ -1,0 +1,44 @@
+name: "Go2 First Steps - Le Souffle de Vie"
+description: "Premier playbook robotique. Sense → Groq raisonne → Move → Verifie. Utilise les wrappers CLI du contrat API v2."
+jedi: jedi-spark
+
+steps:
+  - name: "Reset robot - Position initiale"
+    action: shell
+    command: ssh -o ConnectTimeout=5 panda@<SPARK_IP> 'cd /tmp && python3 /home/panda/robotics/robotics_env/adapters/mono_robot_reset.py'
+    timeout: 15
+
+  - name: "Verifier simulation accessible (UDP)"
+    action: shell
+    command: ssh -o ConnectTimeout=5 panda@<SPARK_IP> 'python3 /home/panda/robotics/robotics_env/adapters/mono_robot_sense.py'
+    timeout: 15
+
+  - name: "Cold start - Activer profil Jedi Spark"
+    action: shell
+    command: ssh -o ConnectTimeout=5 panda@<SPARK_IP> 'cd ~/monocli && python3 -c "import sys; sys.path.insert(0,\".\"); from mono.db.knowledge_manager import KnowledgeManager; km=KnowledgeManager(); km.activate_profile(2); p=km.get_full_system_prompt(); print(p[:200])"'
+    timeout: 15
+
+  - name: "ACTION 1 - Lire capteurs Go2 (sense via wrapper)"
+    action: shell
+    command: ssh -o ConnectTimeout=5 panda@<SPARK_IP> 'python3 /home/panda/robotics/robotics_env/adapters/mono_robot_sense.py'
+    timeout: 15
+
+  - name: "ACTION 2 - Groq raisonne sur etat capteurs"
+    action: shell
+    command: ssh -o ConnectTimeout=10 panda@<SPARK_IP> 'export PATH=$HOME/.local/bin:$HOME/bin:$PATH && STATE=$(python3 /home/panda/robotics/robotics_env/adapters/mono_robot_sense.py 2>/dev/null) && mono ask --backend groq "Tu es le Jedi Spark. Voici letat du robot Go2: $STATE. Le robot est-il stable (z>0.15)? La voie est-elle libre? Dois-tu avancer prudemment? Reponds en 2 lignes max."'
+    timeout: 45
+
+  - name: "ACTION 3 - Avancer prudemment (0.3 m/s, 2s via wrapper)"
+    action: shell
+    command: ssh -o ConnectTimeout=5 panda@<SPARK_IP> 'python3 /home/panda/robotics/robotics_env/adapters/mono_robot_move.py 0.3 0.0 2.0'
+    timeout: 40
+
+  - name: "ACTION 4 - Relire capteurs (verification deplacement)"
+    action: shell
+    command: ssh -o ConnectTimeout=5 panda@<SPARK_IP> 'python3 /home/panda/robotics/robotics_env/adapters/mono_robot_sense.py'
+    timeout: 15
+
+  - name: "Bilan - Groq analyse le deplacement"
+    action: shell
+    command: ssh -o ConnectTimeout=10 panda@<SPARK_IP> 'export PATH=$HOME/.local/bin:$HOME/bin:$PATH && STATE=$(python3 /home/panda/robotics/robotics_env/adapters/mono_robot_sense.py 2>/dev/null) && mono ask --backend groq "Tu es le Jedi Spark. Tu viens davancer 0.3 m/s pendant 2s. Voici letat final: $STATE. Analyse: as-tu bouge denviron 0.6m? Le robot est-il toujours stable? Resume en 2 lignes."'
+    timeout: 45

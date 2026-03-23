@@ -1,0 +1,49 @@
+name: Byte-Sized Blog - Page Accueil
+description: Creer la page accueil avec brief complet. Le Scrib doit capturer les conventions.
+jedi: webdev
+project_path: ~/MonoCLI/projects/byte-sized-blog/
+
+steps:
+  - name: Creer le dossier projet
+    action: shell
+    command: mkdir -p ~/MonoCLI/projects/byte-sized-blog
+    timeout: 5
+
+  - name: Creer la page HTML
+    action: ask
+    prompt: |
+      Cree la page d accueil du blog Byte-Sized.
+      Brief client :
+      - Fond : #0a0a1a
+      - Texte : #e0e0e0
+      - Couleur accent : #ff6b35
+      - Typo : Inter (Google Fonts)
+      - Ton : Direct, phrases courtes, pas de blabla
+      - Le blog parle de tech, code, et IA
+      Cree le fichier index.html dans ~/MonoCLI/projects/byte-sized-blog/
+      Structure : header avec titre Byte-Sized, nav, main avec 3 articles fictifs, footer.
+      HTML semantique, propre, accessible.
+    timeout: 120
+
+  - name: Creer le CSS
+    action: ask
+    prompt: |
+      Cree le fichier style.css pour le blog Byte-Sized.
+      Utilise les couleurs du brief :
+      - Fond : #0a0a1a
+      - Texte : #e0e0e0
+      - Accent : #ff6b35
+      - Typo : Inter
+      CSS variables, mobile-first, responsive.
+      Fichier : ~/MonoCLI/projects/byte-sized-blog/style.css
+    timeout: 120
+
+  - name: Verifier les fichiers crees
+    action: shell
+    command: ls -la ~/MonoCLI/projects/byte-sized-blog/
+    timeout: 5
+
+  - name: Verifier les couleurs dans le CSS
+    action: shell
+    command: grep -c '0a0a1a\|e0e0e0\|ff6b35' ~/MonoCLI/projects/byte-sized-blog/style.css
+    timeout: 5

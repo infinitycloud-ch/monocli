@@ -1,0 +1,16 @@
+# Commandes Système MonoCLI
+
+## Principales:
+hello,status,memory,logs,observ,doctrine,help,quit,exit
+
+## Aliases:
+h=help
+s=status
+m=memory
+o=observ
+q=quit
+
+## Restrictions:
+- Pas de commandes système dangereuses
+- Architecture Table Rase uniquement
+- Logging obligatoire

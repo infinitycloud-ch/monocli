@@ -1,0 +1,39 @@
+name: "Go2 Doctor Approach Test"
+description: "Le Jedi Spark approche un patient a 1.5m. Approche prudente, stop a 0.6m, stand, sit. Wrappers API CONTRACT v2.1."
+jedi: jedi-spark
+
+steps:
+  - name: "Reset robot - Position initiale"
+    action: shell
+    command: ssh -o ConnectTimeout=5 panda@<SPARK_IP> 'cd /tmp && python3 /home/panda/robotics/robotics_env/adapters/mono_robot_reset.py'
+    timeout: 15
+
+  - name: "Lire capteurs initiaux"
+    action: shell
+    command: ssh -o ConnectTimeout=5 panda@<SPARK_IP> 'python3 /home/panda/robotics/robotics_env/adapters/mono_robot_sense.py'
+    timeout: 15
+
+  - name: "Groq calcule distance patient et plan approche"
+    action: shell
+    command: ssh -o ConnectTimeout=10 panda@<SPARK_IP> 'export PATH=$HOME/.local/bin:$HOME/bin:$PATH && STATE=$(python3 /home/panda/robotics/robotics_env/adapters/mono_robot_sense.py 2>/dev/null) && mono ask --backend groq "Tu es le Jedi Spark medecin-robot. Un patient est situe a X=1.5m devant toi. Ton etat actuel: $STATE. Calcule: (1) distance au patient, (2) vitesse prudente max 0.15 m/s, (3) duree pour tarreter a 0.6m du patient (cible X=0.9). Reponds en 2 lignes."'
+    timeout: 45
+
+  - name: "Approche prudente vers le patient (0.15 m/s)"
+    action: shell
+    command: ssh -o ConnectTimeout=5 panda@<SPARK_IP> 'cd /tmp && python3 /home/panda/robotics/robotics_env/adapters/mono_robot_move.py 0.15 0.0 6.0'
+    timeout: 40
+
+  - name: "Verification stop a 0.6m du patient"
+    action: shell
+    command: ssh -o ConnectTimeout=10 panda@<SPARK_IP> 'export PATH=$HOME/.local/bin:$HOME/bin:$PATH && STATE=$(python3 /home/panda/robotics/robotics_env/adapters/mono_robot_sense.py 2>/dev/null) && mono ask --backend groq "Tu es le Jedi Spark. Patient a X=1.5m. Ton etat: $STATE. Calcule la distance restante au patient (1.5 - ton X). Es-tu a environ 0.6m du patient? Le robot est-il stable pour consultation? Reponds en 2 lignes."'
+    timeout: 45
+
+  - name: "Stand - Maintien position stable (3s)"
+    action: shell
+    command: ssh -o ConnectTimeout=5 panda@<SPARK_IP> 'cd /tmp && python3 /home/panda/robotics/robotics_env/adapters/mono_robot_move.py 0.0 0.0 3.0'
+    timeout: 30
+
+  - name: "Sit - Posture assise"
+    action: shell
+    command: ssh -o ConnectTimeout=5 panda@<SPARK_IP> 'cd /tmp && python3 /home/panda/robotics/robotics_env/adapters/mono_robot_sit.py'
+    timeout: 15

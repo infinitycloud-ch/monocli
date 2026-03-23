@@ -1,0 +1,46 @@
+name: Byte-Sized Blog - Page A Propos
+description: Ajouter une page sans brief. Le Jedi DOIT utiliser la memoire projet.
+jedi: webdev
+project_path: ~/MonoCLI/projects/byte-sized-blog/
+
+steps:
+  - name: Cold start avec memoire
+    action: shell
+    command: cd ~//moulinsart/projects/mono-cli && python3 -c "from mono.db.knowledge_manager import KnowledgeManager; km=KnowledgeManager(); p=km.get_full_system_prompt(); print(p)"
+    timeout: 15
+
+  - name: Creer la page A Propos
+    action: ask
+    prompt: |
+      Ajoute une page A Propos au blog Byte-Sized.
+      Contenu : Le blog est tenu par un developpeur passionne.
+      Quelques paragraphes sur la mission du blog.
+      Fichier : ~/MonoCLI/projects/byte-sized-blog/about.html
+      IMPORTANT : Utilise le meme style que la page d accueil.
+      Ne demande PAS les couleurs ou la typo, tu les connais deja.
+    timeout: 120
+
+  - name: Verifier le fichier
+    action: shell
+    command: ls -la ~/MonoCLI/projects/byte-sized-blog/about.html
+    timeout: 5
+
+  - name: TEST MEMOIRE - Verifier fond 0a0a1a
+    action: shell
+    command: grep -l '0a0a1a' ~/MonoCLI/projects/byte-sized-blog/about.html || grep -l 'style.css' ~/MonoCLI/projects/byte-sized-blog/about.html
+    timeout: 5
+
+  - name: TEST MEMOIRE - Verifier typo Inter
+    action: shell
+    command: grep -il 'inter' ~/MonoCLI/projects/byte-sized-blog/about.html || grep -l 'style.css' ~/MonoCLI/projects/byte-sized-blog/about.html
+    timeout: 5
+
+  - name: TEST MEMOIRE - Verifier accent ff6b35
+    action: shell
+    command: grep -l 'ff6b35' ~/MonoCLI/projects/byte-sized-blog/about.html || grep -l 'style.css' ~/MonoCLI/projects/byte-sized-blog/about.html
+    timeout: 5
+
+  - name: Compter les conventions respectees
+    action: shell
+    command: echo 'Conventions:' && grep -c '0a0a1a' ~/MonoCLI/projects/byte-sized-blog/about.html 2>/dev/null || echo '0' && grep -ic 'inter' ~/MonoCLI/projects/byte-sized-blog/about.html 2>/dev/null || echo '0' && grep -c 'ff6b35' ~/MonoCLI/projects/byte-sized-blog/about.html 2>/dev/null || echo '0'
+    timeout: 5

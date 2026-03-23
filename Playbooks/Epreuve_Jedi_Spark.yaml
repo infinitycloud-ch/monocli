@@ -1,0 +1,39 @@
+name: "Epreuve Jedi Spark - Validation Complete"
+description: "Valide la chaine Swift → Spark → Groq → function calling → SimAdapter local"
+jedi: jedi-spark
+
+steps:
+  - name: "Verifier mono CLI sur Spark"
+    action: shell
+    command: ssh -o ConnectTimeout=5 panda@<SPARK_IP> 'export PATH=$HOME/.local/bin:$HOME/bin:$PATH && mono --version' 2>&1 | grep -i mono
+    timeout: 10
+
+  - name: "Verifier Groq backend accessible"
+    action: shell
+    command: ssh -o ConnectTimeout=5 panda@<SPARK_IP> 'export PATH=$HOME/.local/bin:$HOME/bin:$PATH && mono health --backend groq' 2>&1 | grep -i OK
+    timeout: 20
+
+  - name: "Verifier tools.json 17 outils"
+    action: shell
+    command: ssh -o ConnectTimeout=5 panda@<SPARK_IP> "python3 -c 'import json; print(len(json.load(open(\"/home/panda/monocli/tools.json\"))[\"tools\"]))'" 2>&1 | grep 17
+    timeout: 10
+
+  - name: "Verifier monocli.db presente"
+    action: shell
+    command: ssh -o ConnectTimeout=5 panda@<SPARK_IP> "ls -la ~/monocli/monocli.db" 2>&1 | grep monocli.db
+    timeout: 10
+
+  - name: "Verifier hostname Spark (detection local)"
+    action: shell
+    command: ssh -o ConnectTimeout=5 panda@<SPARK_IP> "python3 -c 'import socket; print(socket.gethostname())'" 2>&1 | grep spark
+    timeout: 10
+
+  - name: "Verifier Groq repond a un prompt"
+    action: shell
+    command: ssh -o ConnectTimeout=5 panda@<SPARK_IP> 'export PATH=$HOME/.local/bin:$HOME/bin:$PATH && mono ask --backend groq Bonjour' 2>&1 | head -5 | grep -iv error
+    timeout: 20
+
+  - name: "Verifier 3 robot skills dans tools.json"
+    action: shell
+    command: ssh -o ConnectTimeout=5 panda@<SPARK_IP> "grep -c mono_robot ~/monocli/tools.json" 2>&1 | grep 3
+    timeout: 10

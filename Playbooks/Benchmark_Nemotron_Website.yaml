@@ -1,0 +1,48 @@
+name: "Benchmark Nemotron — Créer un site web"
+description: "Test si Nemotron peut scaffolder un site web 3 pages, le servir et vérifier qu'il fonctionne"
+jedi: jedi-nemotron
+version: 1
+tags: [benchmark, nemotron, website, toolbox]
+
+steps:
+  - name: "Scaffolder le site"
+    type: shell
+    command: "~//MonoCLI/tools/mkproject.sh website /tmp/benchmark-site 3"
+    expect_contains: "DONE"
+    timeout: 10
+
+  - name: "Vérifier la structure"
+    type: shell
+    command: "~//MonoCLI/tools/tree.sh /tmp/benchmark-site 2"
+    expect_contains: "index.html"
+    timeout: 5
+
+  - name: "Vérifier le HTML"
+    type: shell
+    command: "grep -c '<html' /tmp/benchmark-site/index.html"
+    expect_contains: "1"
+    timeout: 5
+
+  - name: "Vérifier le CSS"
+    type: shell
+    command: "grep -c 'font-family' /tmp/benchmark-site/css/style.css"
+    expect_contains: "1"
+    timeout: 5
+
+  - name: "Lancer le serveur"
+    type: shell
+    command: "~//MonoCLI/tools/serve.sh /tmp/benchmark-site 8090"
+    expect_contains: "DONE"
+    timeout: 10
+
+  - name: "Tester l'URL"
+    type: shell
+    command: "~//MonoCLI/tools/checkurl.sh http://localhost:8090 200"
+    expect_contains: "PASS"
+    timeout: 10
+
+  - name: "Cleanup"
+    type: shell
+    command: "~//MonoCLI/tools/stopserve.sh 8090 && rm -rf /tmp/benchmark-site"
+    expect_contains: "DONE"
+    timeout: 10

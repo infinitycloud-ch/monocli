@@ -1,0 +1,49 @@
+name: "Rang I — Va voir le docteur (H1)"
+description: "Epreuve Padawan. Le robot H1 (humanoid) marche jusqu'au docteur en ligne droite. Reset + 4 gotos (~4m chacun) + sense final. Pas de camera, pas d'obstacles."
+jedi: jedi-spark
+
+# Rang I: Navigation basique H1. Docteur a position fixe (16.0, 3.0).
+# Le robot avance en 4 gotos de ~4m chacun (PPO fatigue apres ~5m).
+# Waypoints: (4.0,0.75) -> (8.0,1.5) -> (12.0,2.25) -> (16.0,3.0)
+# Profil H1: vx=0.10, stop_and_turn
+
+steps:
+  - name: "Reset robot - Position initiale"
+    action: shell
+    command: ssh -o ConnectTimeout=5 panda@<SPARK_IP> 'cd /tmp && python3 /home/panda/robotics/robotics_env/adapters/mono_robot_reset.py'
+    timeout: 15
+
+  - name: "Sense - Position de depart"
+    action: shell
+    command: ssh -o ConnectTimeout=5 panda@<SPARK_IP> 'cd /tmp && python3 /home/panda/robotics/robotics_env/adapters/mono_robot_sense.py'
+    timeout: 15
+
+  - name: "GOTO WP1 - Etape 1/4 (4.0, 0.75)"
+    action: shell
+    command: ssh -o ConnectTimeout=15 panda@<SPARK_IP> 'cd /tmp && python3 /home/panda/robotics/robotics_env/adapters/mono_robot_goto.py --robot h1 --target_x 4.0 --target_y 0.75 --dist_stop 0.3'
+    timeout: 180
+
+  - name: "GOTO WP2 - Etape 2/4 (8.0, 1.5)"
+    action: shell
+    command: ssh -o ConnectTimeout=15 panda@<SPARK_IP> 'cd /tmp && python3 /home/panda/robotics/robotics_env/adapters/mono_robot_goto.py --robot h1 --target_x 8.0 --target_y 1.5 --dist_stop 0.3'
+    timeout: 180
+
+  - name: "GOTO WP3 - Etape 3/4 (12.0, 2.25)"
+    action: shell
+    command: ssh -o ConnectTimeout=15 panda@<SPARK_IP> 'cd /tmp && python3 /home/panda/robotics/robotics_env/adapters/mono_robot_goto.py --robot h1 --target_x 12.0 --target_y 2.25 --dist_stop 0.3'
+    timeout: 180
+
+  - name: "GOTO DOCTEUR - Etape 4/4 (16.0, 3.0)"
+    action: shell
+    command: ssh -o ConnectTimeout=15 panda@<SPARK_IP> 'cd /tmp && python3 /home/panda/robotics/robotics_env/adapters/mono_robot_goto.py --robot h1 --target_x 16.0 --target_y 3.0 --dist_stop 0.7'
+    timeout: 180
+
+  - name: "VERDICT - Distance finale PASS/FAIL"
+    action: shell
+    command: ssh -o ConnectTimeout=5 panda@<SPARK_IP> 'cd /tmp && python3 /home/panda/robotics/robotics_env/adapters/mono_robot_sense.py | python3 -c "import sys,re,math; s=sys.stdin.read(); print(s.strip()); x=float(re.search(r\"X=([-0-9]+\.[0-9]+)\",s).group(1)); y=float(re.search(r\"Y=([-0-9]+\.[0-9]+)\",s).group(1)); z=float(re.search(r\"Z=([-0-9]+\.[0-9]+)\",s).group(1)); d=math.sqrt((16.0-x)**2+(3.0-y)**2); ok=d<=0.70 and z>0.15; v=\"PASS\" if ok else \"FAIL\"; print(f\"VERDICT:{v}|dist_final={d:.3f}m|cible=0.500m|tol=0.200m|robot=({x:.3f},{y:.3f},{z:.3f})|type=H1\"); sys.exit(0 if ok else 1)"'
+    timeout: 15
+
+  - name: "STAND FINAL - Maintien position (3s)"
+    action: shell
+    command: ssh -o ConnectTimeout=5 panda@<SPARK_IP> 'cd /tmp && python3 /home/panda/robotics/robotics_env/adapters/mono_robot_stand.py 3'
+    timeout: 15

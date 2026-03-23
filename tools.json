@@ -1,0 +1,275 @@
+{
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "mono_create",
+        "description": "Create a file or directory with optional content",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Path of the file or directory to create"
+            },
+            "content": {
+              "type": "string",
+              "description": "Content to write to the file (optional, only for files)"
+            },
+            "directory": {
+              "type": "boolean",
+              "description": "Set to true to create a directory instead of a file",
+              "default": false
+            }
+          },
+          "required": ["path"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mono_edit",
+        "description": "Edit an existing file by replacing content",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Path of the file to edit"
+            },
+            "content": {
+              "type": "string",
+              "description": "New content to replace the file content"
+            }
+          },
+          "required": ["path", "content"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mono_edit_diff",
+        "description": "Edit a file by replacing a specific text fragment with new text. More precise than mono_edit which replaces the entire file.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Path of the file to edit"
+            },
+            "old_string": {
+              "type": "string",
+              "description": "The exact text to find and replace (must be unique in the file)"
+            },
+            "new_string": {
+              "type": "string",
+              "description": "The replacement text"
+            }
+          },
+          "required": ["path", "old_string", "new_string"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mono_remove",
+        "description": "Remove a file or directory",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Path of the file or directory to remove"
+            },
+            "recursive": {
+              "type": "boolean",
+              "description": "Set to true to remove directories recursively",
+              "default": false
+            }
+          },
+          "required": ["path"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mono_ls",
+        "description": "List files and directories",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Path to list (optional, defaults to current directory)",
+              "default": "."
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mono_pwd",
+        "description": "Show current working directory",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mono_copy",
+        "description": "Copy a file or directory",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string",
+              "description": "Source path to copy from"
+            },
+            "destination": {
+              "type": "string",
+              "description": "Destination path to copy to"
+            },
+            "recursive": {
+              "type": "boolean",
+              "description": "Set to true to copy directories recursively",
+              "default": false
+            }
+          },
+          "required": ["source", "destination"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mono_move",
+        "description": "Move or rename a file or directory",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string",
+              "description": "Source path to move from"
+            },
+            "destination": {
+              "type": "string",
+              "description": "Destination path to move to"
+            }
+          },
+          "required": ["source", "destination"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mono_ask",
+        "description": "Ask another AI model a question",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "backend": {
+              "type": "string",
+              "description": "Backend to use (ollama, groq)",
+              "enum": ["ollama", "groq"]
+            },
+            "prompt": {
+              "type": "string",
+              "description": "Question or prompt to ask the AI"
+            }
+          },
+          "required": ["backend", "prompt"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mono_shell",
+        "description": "Execute a shell command",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "command": {
+              "type": "string",
+              "description": "Shell command to execute"
+            },
+            "working_directory": {
+              "type": "string",
+              "description": "Working directory for the command (optional)",
+              "default": "."
+            }
+          },
+          "required": ["command"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mono_web_fetch",
+        "description": "Fetch content from a URL and return it as readable text (HTML converted to markdown)",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "The URL to fetch (HTTP or HTTPS)"
+            }
+          },
+          "required": ["url"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mono_plan",
+        "description": "Create a sequential plan for complex tasks",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "objective": {
+              "type": "string",
+              "description": "The main objective to accomplish"
+            },
+            "steps": {
+              "type": "array",
+              "description": "Ordered list of tool calls to execute",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Tool name to call"
+                  },
+                  "arguments": {
+                    "type": "object",
+                    "description": "Arguments for the tool call"
+                  },
+                  "description": {
+                    "type": "string",
+                    "description": "Human-readable description of this step"
+                  }
+                },
+                "required": ["name", "arguments", "description"]
+              }
+            }
+          },
+          "required": ["objective", "steps"]
+        }
+      }
+    }
+  ]
+}

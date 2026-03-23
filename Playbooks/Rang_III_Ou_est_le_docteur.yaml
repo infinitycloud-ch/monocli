@@ -1,0 +1,13 @@
+name: "Rang III — Ou est le docteur"
+description: "Epreuve Chevalier. Docteur a position INCONNUE dans l'arene 25x15m. Le robot scanne, detecte, approche. Memoire KB activee."
+jedi: jedi-spark
+
+# Rang III Epreuve A: Recherche autonome du docteur.
+# Orchestrateur: search_doctor.py (scan 360 + VLM direction + waypoint + KB write)
+# Arena: 25x15m. Docteur position variable.
+
+steps:
+  - name: "EPREUVE CHEVALIER A - Recherche du docteur"
+    action: shell
+    command: cd "~//MonoCLI/MonoCLI APP/mono-cli" && python3 -m mono.adapters.search_doctor --arena_w 25 --arena_h 15 --dist_stop 0.7
+    timeout: 300

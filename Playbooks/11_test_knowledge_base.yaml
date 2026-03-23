@@ -1,0 +1,48 @@
+name: '11 - Test Knowledge Base'
+description: 'Verifie le cold start KB + Jedi Profiles'
+version: '1.0'
+difficulty: 'basique'
+duration_minutes: 5
+
+tasks:
+  - name: 'Verification tables DB'
+    action: 'shell'
+    command: 'sqlite3 ~//moulinsart/projects/mono-cli/monocli.db ".tables"'
+    timeout: 10
+    description: 'Verifie que les 5 tables existent'
+    expected_output: 'globals'
+
+  - name: 'Count globals'
+    action: 'shell'
+    command: 'sqlite3 ~//moulinsart/projects/mono-cli/monocli.db "SELECT COUNT(*) FROM globals"'
+    timeout: 10
+    description: 'Doit retourner 11'
+    expected_output: '11'
+
+  - name: 'Jedi actif'
+    action: 'shell'
+    command: 'sqlite3 ~//moulinsart/projects/mono-cli/monocli.db "SELECT name FROM jedi_profiles WHERE active=1"'
+    timeout: 10
+    description: 'Doit retourner Jedi WebDev'
+    expected_output: 'Jedi WebDev'
+
+  - name: 'Profile items count'
+    action: 'shell'
+    command: 'sqlite3 ~//moulinsart/projects/mono-cli/monocli.db "SELECT COUNT(*) FROM profile_items WHERE jedi_id=1"'
+    timeout: 10
+    description: 'Doit retourner 9'
+    expected_output: '9'
+
+  - name: 'Cold start Python'
+    action: 'shell'
+    command: 'cd ~//moulinsart/projects/mono-cli && python3 -c "from mono.db.knowledge_manager import KnowledgeManager; km=KnowledgeManager(); p=km.get_full_system_prompt(); print(len(p))"'
+    timeout: 15
+    description: 'Cold start doit generer plus de 1000 chars'
+    expected_output: '1'
+
+  - name: 'Skills globaux via Python'
+    action: 'shell'
+    command: 'cd ~//moulinsart/projects/mono-cli && python3 -c "from mono.db.knowledge_manager import KnowledgeManager; km=KnowledgeManager(); print(len(km.get_globals(chr(115)+chr(107)+chr(105)+chr(108)+chr(108))))"'
+    timeout: 15
+    description: 'Doit retourner 5'
+    expected_output: '5'

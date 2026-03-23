@@ -1,0 +1,13 @@
+name: "Rang III — Obstacle sur le chemin"
+description: "Epreuve Chevalier. Obstacle entre le robot et le docteur. Detection VLM, contournement intelligent, memoire spatiale KB."
+jedi: jedi-spark
+
+# Rang III Epreuve B: Navigation avec obstacle.
+# Orchestrateur: avoid_obstacle.py (VLM detection + contournement + KB write)
+# Docteur a (16.0, 3.0). Obstacle au milieu.
+
+steps:
+  - name: "EPREUVE CHEVALIER B - Obstacle sur le chemin"
+    action: shell
+    command: cd "~//MonoCLI/MonoCLI APP/mono-cli" && python3 -m mono.adapters.avoid_obstacle --target_x 16.0 --target_y 3.0 --dist_stop 0.7
+    timeout: 300
