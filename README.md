@@ -1,5 +1,9 @@
 # MonoCLI
 
+<p align="center">
+  <img src="assets/cover.png" width="700" alt="MonoCLI">
+</p>
+
 A persistent brain for robots. Python CLI + Swift macOS app that gives quadruped robots memory, structured missions, and measurable cognitive evolution — because nothing existed to do this.
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue)
